@@ -1,0 +1,8 @@
+username,displayname,group,quota
+admin,Administrateur Système,administrateurs,none
+y.alami,Yassine Alami,enseignants,50GB
+s.benali,Salma Benali,etudiants-licence3,10GB
+m.chakir,Mohamed Chakir,etudiants-licence3,10GB
+f.elidrissi,Fatima El Idrissi,etudiants-master2,20GB
+k.hadi,Karim Hadi,enseignants,50GB
+n.amrani,Nadia Amrani,etudiants-master2,20GB

@@ -1,0 +1,45 @@
+# =============================================================================
+# jail.local — Configuration Fail2ban pour Nextcloud
+# Copié dans /etc/fail2ban/jail.d/ par 02-configure-fail2ban.sh
+# =============================================================================
+
+[DEFAULT]
+# Durée de bannissement : 1 heure
+bantime  = 3600
+# Fenêtre de détection : 10 minutes
+findtime = 600
+# Nombre maximal d'échecs avant bannissement
+maxretry = 5
+# Backend de détection des logs
+backend  = auto
+# Notifier par email (optionnel — configurez destemail)
+# destemail = admin@example.com
+# sendername = Fail2Ban
+
+# --- Filtre SSH ---
+[sshd]
+enabled  = true
+port     = 22
+filter   = sshd
+logpath  = /var/log/auth.log
+maxretry = 3
+bantime  = 86400
+
+# --- Filtre Apache (surcharge des tentatives HTTP) ---
+[apache-auth]
+enabled  = true
+port     = 80,443
+filter   = apache-auth
+logpath  = /var/log/apache2/nextcloud-error.log
+maxretry = 5
+
+# --- Filtre Nextcloud (échecs de connexion Nextcloud) ---
+[nextcloud]
+enabled  = true
+port     = 80,443
+filter   = nextcloud
+logpath  = %(journald_backend)s
+backend  = auto
+maxretry = 5
+bantime  = 3600
+findtime = 600

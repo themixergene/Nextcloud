@@ -1,0 +1,29 @@
+# =============================================================================
+# crontab.txt — Tâches planifiées pour la maintenance Nextcloud
+# Installation : sudo crontab -u root -l > /tmp/existing_cron && \
+#                cat crontab.txt >> /tmp/existing_cron && \
+#                sudo crontab -u root /tmp/existing_cron
+# Ou directement : sudo cp crontab.txt /etc/cron.d/nextcloud-maintenance
+# =============================================================================
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+MAILTO=""
+
+# --- Sauvegarde complète quotidienne à 02:00 ---
+0 2 * * * root /opt/nextcloud-azure/07-backup/backup-nextcloud.sh >> /var/log/nextcloud-backup.log 2>&1
+
+# --- Dump DB incrémental toutes les 6h (hors plage de backup complet) ---
+0 */6 * * * root /usr/bin/mysqldump --single-transaction nextcloud | gzip > /backup/nextcloud/db-incremental-$(date +\%H).sql.gz 2>/var/log/nextcloud-backup.log
+
+# --- Nettoyage du cache Nextcloud hebdomadaire (dimanche à 03:00) ---
+0 3 * * 0 www-data /usr/bin/php /var/www/nextcloud/occ files:cleanup >> /var/log/nextcloud-maintenance.log 2>&1
+
+# --- Scan des fichiers Nextcloud (dimanche à 03:30) ---
+30 3 * * 0 www-data /usr/bin/php /var/www/nextcloud/occ files:scan --all --quiet >> /var/log/nextcloud-maintenance.log 2>&1
+
+# --- Renouvellement Certbot (Let's Encrypt) — 2 fois par jour ---
+0 6,18 * * * root /usr/bin/certbot renew --quiet --post-hook "systemctl reload apache2" >> /var/log/certbot-renew.log 2>&1
+
+# --- Health check toutes les 15 minutes ---
+*/15 * * * * root /opt/nextcloud-azure/06-monitoring/health-check.sh > /dev/null 2>&1 || echo "$(date) : HEALTH CHECK FAILED" >> /var/log/nextcloud-health.log
